@@ -32,7 +32,7 @@ export async function getSettings(): Promise<ISettings> {
         eagleAutoSave: false,
         eagleApiToken: ""
     })
-        .then((settings) => {
+        .then((settings: ISettings) => {
             console.log("nfDerpi: Settings internal: " + JSON.stringify(settings));
             const result = {
                 showArtist: settings.showArtist,
