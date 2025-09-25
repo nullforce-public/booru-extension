@@ -18,9 +18,9 @@
   "author": "nullforce",
   "license": "MIT",
   "devDependencies": {
-    "@parcel/config-webextension": "^2.8.3",
+    "@parcel/config-webextension": "2.13.3",
     "@types/chrome": "^0.0.202",
-    "parcel": "^2.8.3",
+    "parcel": "2.13.3",
     "typescript": "^5.9.2"
   }
 }
