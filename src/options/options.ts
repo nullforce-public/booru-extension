@@ -1,4 +1,4 @@
-import { ISettings } from "../shared/settings.ts";
+//import { ISettings } from "../shared/settings.ts";
 import { SettingsManager } from "./settingsManager.ts";
 const page = document.getElementById("buttonDiv");
 const selectedClassName = "current";
@@ -28,7 +28,7 @@ const excludeTagsElement = document.getElementById("excludeTags") as HTMLTextAre
 const settingsManager = new SettingsManager();
 
 async function loadOptionsUI() {
-    const s = await settingsManager.load();
+    await settingsManager.load();
     // Use settingsManager.get for type-safe access
     showArtistElement.checked = settingsManager.get("showArtist") ?? true;
     showTagsElement.checked = settingsManager.get("showTags") ?? true;
@@ -84,8 +84,8 @@ function constructOptions(buttonColors: string[]) {
     chrome.storage.sync.get("color", (data) => {
         const currentColor = data.color;
 
-        for (let buttonColor of buttonColors) {
-            let button = document.createElement("button");
+        for (const buttonColor of buttonColors) {
+            const button = document.createElement("button");
             button.dataset.color = buttonColor;
             button.style.backgroundColor = buttonColor;
             button.classList.add("colorBtn");

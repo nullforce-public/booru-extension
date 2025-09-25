@@ -182,7 +182,7 @@ function getImageSource(element: HTMLElement) {
 }
 
 function getImageDescription(imageContainer: HTMLElement) {
-    let descriptionLines: string[] = [];
+    const descriptionLines: string[] = [];
 
     descriptionLines.push(`Booru: ${getBooruUrl()}`);
 
@@ -244,14 +244,14 @@ async function modifyShowImagePage(settings: ISettings): Promise<void> {
 
     if (header) {
         if (settings.showArtist && artistTags) {
-            let artistParagraph = formatLabelAndTextParagraph(
+            const artistParagraph = formatLabelAndTextParagraph(
                 "Artist: ",
                 artistTags.join(", "));
             header.appendChild(artistParagraph);
         }
 
         if (settings.showTags && matchTags) {
-            let tagsParagraph = formatLabelAndTextParagraph(
+            const tagsParagraph = formatLabelAndTextParagraph(
                 "Tags: ",
                 matchTags.join(", "));
             header.appendChild(tagsParagraph);
@@ -265,9 +265,9 @@ async function modifyShowImagePage(settings: ISettings): Promise<void> {
             // Add save to Eagle button
             const links = document.querySelector("div.flex.flex--wrap.image-metabar");
             if (links) {
-                let strechedMobileLinks = document.createElement("div");
+                const strechedMobileLinks = document.createElement("div");
                 strechedMobileLinks.classList.add("stretched-mobile-links");
-                let eagleButton = document.createElement("a");
+                const eagleButton = document.createElement("a");
                 eagleButton.title = "Save to Eagle";
                 eagleButton.style.cssText = await isInEagle(id, source)
                     ? "color: limegreen;"
@@ -276,9 +276,9 @@ async function modifyShowImagePage(settings: ISettings): Promise<void> {
                     addToEagleFromURL(uri, id || "image", source, tags, description);
                     eagleButton.style.cssText = "color: limegreen;";
                 };
-                let iconNode = document.createElement("i");
+                const iconNode = document.createElement("i");
                 iconNode.classList.add("fa", "fa-download");
-                let textNode = document.createTextNode(" Eagle");
+                const textNode = document.createTextNode(" Eagle");
 
                 // assemble
                 strechedMobileLinks.appendChild(eagleButton);
@@ -311,14 +311,14 @@ async function modifyShowImagePage(settings: ISettings): Promise<void> {
     console.log("nfDerpi: Description: " + description);
 }
 
-async function modifyPage(settings: any): Promise<void> {
+async function modifyPage(settings: ISettings): Promise<void> {
     // Every image is within a media-box
     // Notes: There's a data-image-id field and a style field
     // We add a green border to the style for matching tags
     const elements = document.querySelectorAll("div.media-box__content") as NodeListOf<HTMLDivElement>;
     console.log("nfDerpi: Elements: " + elements);
 
-    for (let element of elements) {
+    for (const element of elements) {
         const imageContainer = element.querySelector("div.image-container") as HTMLDivElement;
         console.log("nfDerpi: Image container: " + imageContainer);
         if (imageContainer) {
