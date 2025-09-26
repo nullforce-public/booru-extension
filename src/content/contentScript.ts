@@ -22,6 +22,7 @@ async function isInEagle(name: string, website: string): Promise<boolean> {
 
     if (json.status === "success") {
         for (const item of json.data) {
+            console.log(`nfDerpi: Eagle item: ${item.name} ${item.url}`);
             if (item.url === website) {
                 return true;
             }
@@ -229,6 +230,31 @@ function getImageDescription(imageContainer: HTMLElement) {
     return descriptionLines.join("\n");
 }
 
+function getDerpibooruUrlFromElsewhere(): string {
+    const links = document.querySelectorAll("a.block__list__link") as NodeListOf<HTMLAnchorElement>;
+
+    for (const link of links) {
+        if (link.href.includes("derpibooru.org/images/")) {
+            console.log(`nfDerpi: Found derpibooru link: ${link.href}`);
+            return link.href;
+        }
+    }
+
+    console.log("nfDerpi: No derpibooru link found");
+
+    return "";
+}
+
+function getDerpibooruImageIdFromUrl(url: string): string | undefined {
+    const match = url.match(/derpibooru\.org\/images\/(\d+)/);
+
+    if (match && match[1]) {
+        return match[1];
+    }
+
+    return undefined;
+}
+
 async function modifyShowImagePage(settings: ISettings): Promise<void> {
     const imageContainer = document.querySelector("div.image-show-container") as HTMLDivElement;
     const id = getImageId(imageContainer);
@@ -261,6 +287,22 @@ async function modifyShowImagePage(settings: ISettings): Promise<void> {
     }
 
     if (settings.eagleEnabled && uri) {
+        let isInDerpibooru = false;
+
+        // If we are on a different booru, try to find the derpibooru link
+        if (!document.location.hostname.includes("derpibooru.org")) {
+            const derpibooruUrl = getDerpibooruUrlFromElsewhere();
+            const derpibooruId = getDerpibooruImageIdFromUrl(derpibooruUrl);
+
+            if (derpibooruId) {
+                console.log("nfDerpi: Found derpibooru id: " + derpibooruId);
+                if (await isInEagle(derpibooruId, derpibooruUrl)) {
+                    isInDerpibooru = true;
+                    console.log(`nfDerpi: Image is already in Eagle via derpibooru.org/${derpibooruId}`);
+                }
+            }
+        }
+
         if (settings.eagleDownloadButton) {
             // Add save to Eagle button
             const links = document.querySelector("div.flex.flex--wrap.image-metabar");
@@ -269,9 +311,15 @@ async function modifyShowImagePage(settings: ISettings): Promise<void> {
                 strechedMobileLinks.classList.add("stretched-mobile-links");
                 const eagleButton = document.createElement("a");
                 eagleButton.title = "Save to Eagle";
-                eagleButton.style.cssText = await isInEagle(id, source)
-                    ? "color: limegreen;"
-                    : "";
+
+                if (isInDerpibooru) {
+                    eagleButton.style.cssText = "color: cyan;";
+                } else if (await isInEagle(id, source)) {
+                    eagleButton.style.cssText = "color: limegreen;";
+                } else {
+                    eagleButton.style.cssText = "";
+                }
+
                 eagleButton.onclick = function () {
                     addToEagleFromURL(uri, id || "image", source, tags, description);
                     eagleButton.style.cssText = "color: limegreen;";
