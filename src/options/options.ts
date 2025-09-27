@@ -45,18 +45,21 @@ async function loadOptionsUI() {
 }
 
 async function saveOptionsUI() {
-    await settingsManager.set("showArtist", showArtistElement.checked);
-    await settingsManager.set("showTags", showTagsElement.checked);
-    await settingsManager.set("showHighlightTags", showHighlightTagsElement.checked);
-    await settingsManager.set("headerTags", headerTagsElement.value.split("\n"));
-    await settingsManager.set("highlightTags", highlightTagsElement.value.split("\n"));
-    await settingsManager.set("includeTags", includeTagsElement.value.split("\n"));
-    await settingsManager.set("excludeTags", excludeTagsElement.value.split("\n"));
-    await settingsManager.set("eagleEnabled", eagleEnabledElement.checked);
-    await settingsManager.set("eagleDownloadButton", eagleDownloadButtonElement.checked);
-    await settingsManager.set("eagleDownloadFavorite", eagleDownloadFavoriteElement.checked);
-    await settingsManager.set("eagleAutoSave", eagleAutoSaveElement.checked);
-    await settingsManager.set("eagleApiToken", eagleApiTokenElement.value);
+    await Promise.all([
+        settingsManager.set("showArtist", showArtistElement.checked),
+        settingsManager.set("showTags", showTagsElement.checked),
+        settingsManager.set("showHighlightTags", showHighlightTagsElement.checked),
+        settingsManager.set("headerTags", headerTagsElement.value.split("\n")),
+        settingsManager.set("highlightTags", highlightTagsElement.value.split("\n")),
+        settingsManager.set("includeTags", includeTagsElement.value.split("\n")),
+        settingsManager.set("excludeTags", excludeTagsElement.value.split("\n")),
+        settingsManager.set("eagleEnabled", eagleEnabledElement.checked),
+        settingsManager.set("eagleDownloadButton", eagleDownloadButtonElement.checked),
+        settingsManager.set("eagleDownloadFavorite", eagleDownloadFavoriteElement.checked),
+        settingsManager.set("eagleAutoSave", eagleAutoSaveElement.checked),
+        settingsManager.set("eagleApiToken", eagleApiTokenElement.value),
+    ]);
+
     // Color is handled separately by button logic
 
     const status = document.getElementById("status");
@@ -64,17 +67,21 @@ async function saveOptionsUI() {
     setTimeout(() => { status.textContent = ""; }, 750);
 }
 
-function handleButtonClick(event: any) {
-    const current = event.target.parentElement.querySelector(
-        `.${selectedClassName}`
-    );
+function handleButtonClick(event: MouseEvent) {
+    const target = event.target as HTMLElement | null;
+    if (!target) return;
 
-    if (current && current !== event.target) {
+    const parent = target.parentElement;
+    if (!parent) return;
+
+    const current = parent.querySelector(`.${selectedClassName}`) as HTMLElement | null;
+
+    if (current && current !== target) {
         current.classList.remove(selectedClassName);
     }
 
-    const color = event.target.dataset.color;
-    event.target.classList.add(selectedClassName);
+    const color = (target.dataset && target.dataset.color) || undefined;
+    target.classList.add(selectedClassName);
 
     // Save the options
     chrome.storage.sync.set({ color });
