@@ -14,6 +14,8 @@ function getEagle(): void {
 async function isInEagle(name: string, website: string): Promise<boolean> {
     const settings = await getSettings();
 
+    console.log(`nfDerpi: Checking Eagle for ${name}, ${website}`);
+
     const url = "http://localhost:41595/api/item/list?" + "name=" + encodeURIComponent(name) + `&token=${settings.eagleApiToken}`;
     const response = await fetch(url, { method: "GET" });
     const json = await response.json();
@@ -175,6 +177,20 @@ function getImageUri(element: HTMLElement): string | undefined {
 function getBooruUrl() {
     const booruUrl = document.location.origin + document.location.pathname;
     return booruUrl;
+}
+
+function getEagleImageUrl(id: number): string {
+    // list of hostnames that use the standard format
+    const standardHostnames = [
+        "derpibooru.org",
+        "tantabus.ai",
+    ];
+
+    if (standardHostnames.includes(document.location.hostname)) {
+        return `${document.location.origin}/images/${id}`;
+    }
+
+    return `${document.location.origin}/${id}`;
 }
 
 function getImageSource(element: HTMLElement) {
@@ -363,19 +379,39 @@ async function modifyPage(settings: ISettings): Promise<void> {
     // Every image is within a media-box
     // Notes: There's a data-image-id field and a style field
     // We add a green border to the style for matching tags
-    const elements = document.querySelectorAll("div.media-box__content") as NodeListOf<HTMLDivElement>;
-    console.log("nfDerpi: Elements: " + elements);
+    const mediaBoxes = document.querySelectorAll("div.media-box") as NodeListOf<HTMLDivElement>;
+    console.log(`nfDerpi: Elements: ${mediaBoxes} (count: ${mediaBoxes.length})`);
 
-    for (const element of elements) {
-        const imageContainer = element.querySelector("div.image-container") as HTMLDivElement;
-        console.log("nfDerpi: Image container: " + imageContainer);
+    for (const mediaBox of mediaBoxes) {
+        const imageId = mediaBox.getAttribute("data-image-id") || mediaBox.getAttribute("data-post-id");
+        const contentContainer = mediaBox.querySelector("div.media-box__content") as HTMLDivElement;
+
+        console.log(`nfDerpi: id: ${imageId}, content: ${JSON.stringify(contentContainer)}`);
+
+        // Have we downloaded this image already?
+        if (settings.eagleEnabled && imageId) {
+            console.log(`nfDerpi: Checking if image is already in Eagle...${imageId}`);
+            const booruUrl = getEagleImageUrl(Number(imageId));
+            if (await isInEagle(getSitePrefix() + imageId, booruUrl)) {
+                console.log(`nfDerpi: Image is already in Eagle via ${booruUrl}`);
+
+                const header = mediaBox.querySelector("div.media-box__header") as HTMLDivElement;
+
+                if (header) {
+                    header.style.color = "limegreen";
+                }
+            }
+        }
+
+        const imageContainer = contentContainer.querySelector("div.image-container") as HTMLDivElement;
+        console.log(`nfDerpi: Image container: ${JSON.stringify(imageContainer)}`);
         if (imageContainer) {
             const tags = getTags(imageContainer, settings);
             const artistTags = getArtistTags(tags);
             const matchTags = getMatchTags(tags, settings.headerTags);
             const highlightTags = getMatchTags(tags, settings.highlightTags);
 
-            const parent = element.parentElement;
+            const parent = contentContainer.parentElement;
             if (parent) {
                 let target = parent;
 
@@ -409,8 +445,8 @@ async function modifyPage(settings: ISettings): Promise<void> {
 
             const highlight = highlightTags.length > 0;
             if (highlight) {
-                element.style.border = `2px solid ${settings.color}`;
-                element.style.boxSizing = "border-box";
+                contentContainer.style.border = `2px solid ${settings.color}`;
+                contentContainer.style.boxSizing = "border-box";
             }
         }
     }
