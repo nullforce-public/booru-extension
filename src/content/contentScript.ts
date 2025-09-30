@@ -79,8 +79,9 @@ function formatLabelAndTextParagraph(label: string, text: string) {
 
 function isShowImagePage() {
     const hasImagesInUri = document.location.href.includes("images");
+    const hasSearchInUri = document.location.href.includes("search");
     const imageShowContainer = document.querySelector("div.image-show-container");
-    const isShowImagePage = hasImagesInUri || (imageShowContainer != null);
+    const isShowImagePage = !hasSearchInUri && (hasImagesInUri || (imageShowContainer != null));
     console.log("nfDerpi: Is show image page: " + isShowImagePage);
     return isShowImagePage;
 }
@@ -299,7 +300,7 @@ async function modifyShowImagePage(settings: ISettings): Promise<void> {
             header.appendChild(tagsParagraph);
         }
     } else {
-        console.log("nfDerpi: No header found");
+        console.warn("nfDerpi: No header found with class block block__header");
     }
 
     if (settings.eagleEnabled && uri) {
@@ -311,11 +312,13 @@ async function modifyShowImagePage(settings: ISettings): Promise<void> {
             const derpibooruId = getDerpibooruImageIdFromUrl(derpibooruUrl);
 
             if (derpibooruId) {
+                console.group("Check if in Eagle via derpibooru");
                 console.log("nfDerpi: Found derpibooru id: " + derpibooruId);
                 if (await isInEagle(derpibooruId, derpibooruUrl)) {
                     isInDerpibooru = true;
                     console.log(`nfDerpi: Image is already in Eagle via derpibooru.org/${derpibooruId}`);
                 }
+                console.groupEnd();
             }
         }
 
@@ -370,9 +373,11 @@ async function modifyShowImagePage(settings: ISettings): Promise<void> {
         }
     }
 
+    console.group("Image info");
     console.log("nfDerpi: Tags: " + tags);
     console.log("nfDerpi: URI: " + uri);
     console.log("nfDerpi: Description: " + description);
+    console.groupEnd();
 }
 
 async function modifyPage(settings: ISettings): Promise<void> {
@@ -380,12 +385,15 @@ async function modifyPage(settings: ISettings): Promise<void> {
     // Notes: There's a data-image-id field and a style field
     // We add a green border to the style for matching tags
     const mediaBoxes = document.querySelectorAll("div.media-box") as NodeListOf<HTMLDivElement>;
+
+    console.groupCollapsed("nfDerpi: Modifying page media boxes");
     console.log(`nfDerpi: Elements: ${mediaBoxes} (count: ${mediaBoxes.length})`);
 
     for (const mediaBox of mediaBoxes) {
         const imageId = mediaBox.getAttribute("data-image-id") || mediaBox.getAttribute("data-post-id");
         const contentContainer = mediaBox.querySelector("div.media-box__content") as HTMLDivElement;
 
+        console.groupCollapsed(`nfDerpi: Media box for image ${imageId}`);
         console.log(`nfDerpi: id: ${imageId}, content: ${JSON.stringify(contentContainer)}`);
 
         // Have we downloaded this image already?
@@ -449,7 +457,11 @@ async function modifyPage(settings: ISettings): Promise<void> {
                 contentContainer.style.boxSizing = "border-box";
             }
         }
+
+        console.groupEnd();
     }
+
+    console.groupEnd();
 }
 
 export async function main(): Promise<void> {

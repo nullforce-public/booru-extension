@@ -6,6 +6,7 @@
     "clean": "pwsh -Command \"Remove-Item -Recurse -Force -ErrorAction Ignore dist/*, .parcel-cache/*\"",
     "start": "parcel watch src/manifest.json",
     "build": "parcel build src/manifest.json",
+    "lint": "eslint",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
