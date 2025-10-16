@@ -1,6 +1,8 @@
 import { GetEagleMessage, IBackgroundMessage, sendBackgroundMessage } from "../shared/backgroundMessage";
 import { ISettings, getSettings } from "../shared/settings.ts";
 
+const port = 41595;
+
 function getEagle(): void {
     const message: GetEagleMessage = {
         action: "getEagle",
@@ -16,7 +18,7 @@ async function isInEagle(name: string, website: string): Promise<boolean> {
 
     console.log(`nfDerpi: Checking Eagle for ${name}, ${website}`);
 
-    const url = "http://localhost:41595/api/item/list?" + "name=" + encodeURIComponent(name) + `&token=${settings.eagleApiToken}`;
+    const url = `http://localhost:${port}/api/item/list?name=${encodeURIComponent(name)}&token=${settings.eagleApiToken}`;
     const response = await fetch(url, { method: "GET" });
     const json = await response.json();
 

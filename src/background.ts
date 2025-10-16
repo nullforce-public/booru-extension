@@ -1,6 +1,8 @@
 import { IBackgroundMessage } from "./shared/backgroundMessage";
 import { getSettings } from "./shared/settings";
 
+const port = 41595;
+
 chrome.runtime.onInstalled.addListener(() => {
     // When the extension is first installed or updated, set default options
     console.log("nfDerpi: Default options set.");
@@ -20,7 +22,7 @@ chrome.runtime.onMessage.addListener(async function (request: IBackgroundMessage
 
 function addToEagleFromUrl(request: any): void {
     console.log("nfDerpi: BG addToEagleFromUrl");
-    fetch("http://localhost:41595/api/item/addFromURL", {
+    fetch(`http://localhost:${port}/api/item/addFromURL`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -36,6 +38,6 @@ function addToEagleFromUrl(request: any): void {
  */
 function getEagle(eagleApiToken: string): void {
     console.log("nfDerpi: BG getEagle");
-    const url = `http://localhost:41595/api/application/info?token=${eagleApiToken}`
+    const url = `http://localhost:${port}/api/application/info?token=${eagleApiToken}`
     fetch(url).then(response => response.json());
 }
