@@ -21,7 +21,14 @@ We support saving images to the [Eagle](https://eagle.cool/) digital asset manag
 
 ### Requirements
 
-Eagle must be running on the same computer as the browser extension and must be listening to API requests at [http://localhost:41595/](http://localhost:41595/).
+Eagle must be running on the same computer as the browser extension and must be listening to API requests on localhost.
+
+### Proxy Configuration
+
+You can configure how the extension connects to Eagle under Options → "Eagle":
+
+- Use HTTPS for Eagle API: Toggle to use https:// instead of http:// when calling the local Eagle API.
+- Eagle API Port: Set the port Eagle listens on (default `41595`).
 
 ## Building and Running Locally
 

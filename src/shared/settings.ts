@@ -4,14 +4,16 @@ export interface ISettings {
     showHighlightTags: boolean;
     headerTags: string[];
     highlightTags: string[];
-    includeTags: string[];
-    excludeTags: string[];
+    includeTags?: string[];
+    excludeTags?: string[];
     color: string;
     eagleEnabled: boolean;
     eagleDownloadButton: boolean;
     eagleDownloadFavorite: boolean;
     eagleAutoSave: boolean;
     eagleApiToken: string;
+    eagleUseHttps?: boolean;
+    eagleApiPort?: number;
 }
 
 export async function getSettings(): Promise<ISettings> {
@@ -30,7 +32,9 @@ export async function getSettings(): Promise<ISettings> {
         eagleDownloadButton: true,
         eagleDownloadFavorite: true,
         eagleAutoSave: false,
-        eagleApiToken: ""
+        eagleApiToken: "",
+        eagleUseHttps: false,
+        eagleApiPort: 41595,
     })
         .then((settings: ISettings) => {
             console.log("nfDerpi: Settings internal: " + JSON.stringify(settings));
@@ -48,6 +52,8 @@ export async function getSettings(): Promise<ISettings> {
                 eagleDownloadFavorite: settings.eagleDownloadFavorite,
                 eagleAutoSave: settings.eagleAutoSave,
                 eagleApiToken: settings.eagleApiToken,
+                eagleUseHttps: settings.eagleUseHttps,
+                eagleApiPort: settings.eagleApiPort,
             }
             return result;
         });
@@ -68,5 +74,7 @@ export function setSettings(settings: ISettings): Promise<void> {
         eagleDownloadFavorite: settings.eagleDownloadFavorite,
         eagleAutoSave: settings.eagleAutoSave,
         eagleApiToken: settings.eagleApiToken,
+        eagleUseHttps: settings.eagleUseHttps,
+        eagleApiPort: settings.eagleApiPort,
     });
 }

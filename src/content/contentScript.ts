@@ -1,7 +1,24 @@
 import { GetEagleMessage, IBackgroundMessage, sendBackgroundMessage } from "../shared/backgroundMessage";
 import { ISettings, getSettings } from "../shared/settings.ts";
 
-const port = 41595;
+function getEagleBaseUrl(settings: ISettings): string {
+    const DEFAULT_EAGLE_PORT = 41595;
+    const MIN_EAGLE_PORT = 1024; // exclude privileged ports
+    const MAX_EAGLE_PORT = 65535;
+    const PROTOCOL_HTTP = "http";
+    const PROTOCOL_HTTPS = "https";
+
+    const protocol = settings.eagleUseHttps ? PROTOCOL_HTTPS : PROTOCOL_HTTP;
+    const configuredPort = settings.eagleApiPort;
+    const port = (typeof configuredPort === 'number'
+        && Number.isFinite(configuredPort)
+        && Number.isInteger(configuredPort)
+        && configuredPort >= MIN_EAGLE_PORT
+        && configuredPort <= MAX_EAGLE_PORT)
+        ? configuredPort
+        : DEFAULT_EAGLE_PORT;
+    return `${protocol}://localhost:${port}`;
+}
 
 function getEagle(): void {
     const message: GetEagleMessage = {
@@ -18,7 +35,8 @@ async function isInEagle(name: string, website: string): Promise<boolean> {
 
     console.log(`nfDerpi: Checking Eagle for ${name}, ${website}`);
 
-    const url = `http://localhost:${port}/api/item/list?name=${encodeURIComponent(name)}&token=${settings.eagleApiToken}`;
+    const baseUrl = getEagleBaseUrl(settings as ISettings);
+    const url = `${baseUrl}/api/item/list?name=${encodeURIComponent(name)}&token=${settings.eagleApiToken}`;
     const response = await fetch(url, { method: "GET" });
     const json = await response.json();
 
