@@ -25,37 +25,90 @@ chrome.runtime.onInstalled.addListener(() => {
     console.log("nfDerpi: Default options set.");
 });
 
-chrome.runtime.onMessage.addListener(async function (request: IBackgroundMessage) {
-    console.log(`nfDerpi background onMessage: ${request}`);
+chrome.runtime.onMessage.addListener((request: IBackgroundMessage, sender, sendResponse) => {
+    console.log("nfDerpi background onMessage:", request);
 
-    // Get settings
-    const settings = await getSettings();
-    const baseUrl = getEagleBaseUrl(settings);
+    // Wrap in async function to allow use of await
+    (async () => {
+        // Get settings
+        const settings = await getSettings();
+        const baseUrl = getEagleBaseUrl(settings);
 
-    switch (request.action) {
-        case "addToEagleFromUrl": addToEagleFromUrl(request, baseUrl); break;
-        case "getEagle": getEagle(settings.eagleApiToken, baseUrl); break;
-    }
+        console.log("nfDerpi: BG message", settings, baseUrl);
+
+        switch (request.action) {
+            case "addToEagleFromUrl": await addToEagleFromUrl(request, baseUrl); break;
+            case "getEagle": await getEagle(settings.eagleApiToken, baseUrl); break;
+            case "isInEagle":
+                {
+                    const { name, website } = request.data || {};
+                    try {
+                        const inEagle = await isInEagleBackground(name, website, settings.eagleApiToken, baseUrl);
+                        sendResponse({ ok: true, inEagle });
+                    } catch (error) {
+                        console.error("nfDerpi Error (isInEagle BG):", error);
+                        sendResponse({ ok: false, error: String(error) });
+                    }
+                }
+                break;
+        }
+    })();
+
+    return true; // Indicate that we will send a response asynchronously
 });
 
-function addToEagleFromUrl(request: any, baseUrl: string): void {
-    console.log("nfDerpi: BG addToEagleFromUrl");
-    fetch(`${baseUrl}/api/item/addFromURL`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: request.data
-    }).then(response => console.log(response))
-        .catch(error => console.log("nfDerpi Error: ", error));
+async function addToEagleFromUrl(request: IBackgroundMessage, baseUrl: string): Promise<void> {
+    console.log("nfDerpi: BG addToEagleFromUrl", request, baseUrl);
+    try {
+        const response = await fetch(`${baseUrl}/api/item/addFromURL`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: request.data
+        });
+        console.log("nfDerpi: addFromURL response", response.status, response.statusText);
+    } catch (error) {
+        console.error("nfDerpi Error (addToEagleFromUrl):", error);
+    }
 }
 
 /**
  * Readies the Eagle API for use. Calling the info endpoint will warm up the API.
  * @param eagleApiToken The Eagle API token to use.
  */
-function getEagle(eagleApiToken: string, baseUrl: string): void {
+async function getEagle(eagleApiToken: string, baseUrl: string): Promise<void> {
     console.log("nfDerpi: BG getEagle");
-    const url = `${baseUrl}/api/application/info?token=${eagleApiToken}`
-    fetch(url).then(response => response.json());
+    const url = `${baseUrl}/api/application/info?token=${eagleApiToken}`;
+    try {
+        const response = await fetch(url);
+        // Warm up the API by consuming JSON; ignore content
+        try { await response.json(); } catch { /* ignore parse errors */ }
+    } catch (error) {
+        console.error("nfDerpi Error (getEagle):", error);
+    }
+}
+
+/**
+ * Background check whether an item exists in Eagle by name and exact website URL.
+ */
+async function isInEagleBackground(name: string, website: string, eagleApiToken: string, baseUrl: string): Promise<boolean> {
+    if (!name || !website) {
+        return false;
+    }
+    try {
+        const url = `${baseUrl}/api/item/list?name=${encodeURIComponent(name)}&token=${eagleApiToken}`;
+        const response = await fetch(url, { method: "GET" });
+        const json = await response.json();
+        if (json.status === "success" && Array.isArray(json.data)) {
+            for (const item of json.data) {
+                if (item && item.url === website) {
+                    return true;
+                }
+            }
+        }
+    } catch (error) {
+        console.error("nfDerpi Error (isInEagleBackground):", error);
+    }
+    return false;
 }

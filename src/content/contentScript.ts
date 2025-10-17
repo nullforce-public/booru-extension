@@ -1,24 +1,5 @@
-import { GetEagleMessage, IBackgroundMessage, sendBackgroundMessage } from "../shared/backgroundMessage";
+import { GetEagleMessage, IBackgroundMessage, IsInEagleMessage, sendBackgroundMessage, sendBackgroundMessageWithResponse } from "../shared/backgroundMessage";
 import { ISettings, getSettings } from "../shared/settings.ts";
-
-function getEagleBaseUrl(settings: ISettings): string {
-    const DEFAULT_EAGLE_PORT = 41595;
-    const MIN_EAGLE_PORT = 1024; // exclude privileged ports
-    const MAX_EAGLE_PORT = 65535;
-    const PROTOCOL_HTTP = "http";
-    const PROTOCOL_HTTPS = "https";
-
-    const protocol = settings.eagleUseHttps ? PROTOCOL_HTTPS : PROTOCOL_HTTP;
-    const configuredPort = settings.eagleApiPort;
-    const port = (typeof configuredPort === 'number'
-        && Number.isFinite(configuredPort)
-        && Number.isInteger(configuredPort)
-        && configuredPort >= MIN_EAGLE_PORT
-        && configuredPort <= MAX_EAGLE_PORT)
-        ? configuredPort
-        : DEFAULT_EAGLE_PORT;
-    return `${protocol}://localhost:${port}`;
-}
 
 function getEagle(): void {
     const message: GetEagleMessage = {
@@ -31,26 +12,19 @@ function getEagle(): void {
 }
 
 async function isInEagle(name: string, website: string): Promise<boolean> {
-    const settings = await getSettings();
-
     console.log(`nfDerpi: Checking Eagle for ${name}, ${website}`);
-
-    const baseUrl = getEagleBaseUrl(settings as ISettings);
-    const url = `${baseUrl}/api/item/list?name=${encodeURIComponent(name)}&token=${settings.eagleApiToken}`;
-    const response = await fetch(url, { method: "GET" });
-    const json = await response.json();
-
-    console.log(`nfDerpi: ${url}`);
-
-    if (json.status === "success") {
-        for (const item of json.data) {
-            console.log(`nfDerpi: Eagle item: ${item.name} ${item.url}`);
-            if (item.url === website) {
-                return true;
-            }
+    const message: IsInEagleMessage = {
+        action: "isInEagle",
+        data: { name, website }
+    };
+    try {
+        const response = await sendBackgroundMessageWithResponse<{ ok: boolean; inEagle?: boolean }>(message);
+        if (response && response.ok) {
+            return Boolean(response.inEagle);
         }
+    } catch (error) {
+        console.error("nfDerpi Error (isInEagle content -> BG):", error);
     }
-
     return false;
 }
 

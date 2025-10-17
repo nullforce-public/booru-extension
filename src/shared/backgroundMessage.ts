@@ -1,6 +1,8 @@
 export interface IBackgroundMessage {
-    action: "getEagle"
-    | "addToEagleFromUrl";
+    action:
+    "getEagle"
+    | "addToEagleFromUrl"
+    | "isInEagle";
     data: BodyInit | any;
 }
 
@@ -21,6 +23,31 @@ export interface GetEagleMessage extends IBackgroundMessage {
     data: BodyInit | any;
 }
 
+export interface IsInEagleMessage extends IBackgroundMessage {
+    action: "isInEagle";
+    data: {
+        name: string;
+        website: string;
+    };
+}
+
 export function sendBackgroundMessage(message: IBackgroundMessage) {
     chrome.runtime.sendMessage(message);
+}
+
+export function sendBackgroundMessageWithResponse<T = any>(message: IBackgroundMessage): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+        try {
+            chrome.runtime.sendMessage(message, (response) => {
+                const lastError = chrome.runtime.lastError;
+                if (lastError) {
+                    reject(lastError);
+                } else {
+                    resolve(response as T);
+                }
+            });
+        } catch (error) {
+            reject(error);
+        }
+    });
 }
