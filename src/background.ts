@@ -2,22 +2,19 @@ import { IBackgroundMessage } from "./shared/backgroundMessage";
 import { getSettings, ISettings } from "./shared/settings";
 
 function getEagleBaseUrl(settings: ISettings): string {
-    const DEFAULT_EAGLE_PORT = 41595;
-    const MIN_EAGLE_PORT = 1024;
-    const MAX_EAGLE_PORT = 65535;
-    const PROTOCOL_HTTP = "http";
-    const PROTOCOL_HTTPS = "https";
-
-    const protocol = settings.eagleUseHttps ? PROTOCOL_HTTPS : PROTOCOL_HTTP;
-    const configuredPort = settings.eagleApiPort;
-    const port = (typeof configuredPort === 'number'
-        && Number.isFinite(configuredPort)
-        && Number.isInteger(configuredPort)
-        && configuredPort >= MIN_EAGLE_PORT
-        && configuredPort <= MAX_EAGLE_PORT)
-        ? configuredPort
-        : DEFAULT_EAGLE_PORT;
-    return `${protocol}://localhost:${port}`;
+    const DEFAULT_BASE = `http://localhost:41595`;
+    // If proxy is enabled and proxyUrl looks like a valid http(s) URL, use it
+    const candidate = (settings.proxyEnabled && typeof settings.proxyUrl === "string") ? settings.proxyUrl.trim() : "";
+    if (candidate) {
+        try {
+            const url = new URL(candidate);
+            if (url.protocol === "http:" || url.protocol === "https:") {
+                // Normalize: remove trailing slash
+                return candidate.replace(/\/+$/, "");
+            }
+        } catch { /* ignore invalid URL */ }
+    }
+    return DEFAULT_BASE;
 }
 
 chrome.runtime.onInstalled.addListener(() => {

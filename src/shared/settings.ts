@@ -12,8 +12,8 @@ export interface ISettings {
     eagleDownloadFavorite: boolean;
     eagleAutoSave: boolean;
     eagleApiToken: string;
-    eagleUseHttps?: boolean;
-    eagleApiPort?: number;
+    proxyEnabled?: boolean;
+    proxyUrl?: string;
 }
 
 export async function getSettings(): Promise<ISettings> {
@@ -33,8 +33,8 @@ export async function getSettings(): Promise<ISettings> {
         eagleDownloadFavorite: true,
         eagleAutoSave: false,
         eagleApiToken: "",
-        eagleUseHttps: false,
-        eagleApiPort: 41595,
+        proxyEnabled: false,
+        proxyUrl: "",
     })
         .then((settings: ISettings) => {
             console.log("nfDerpi: Settings internal: " + JSON.stringify(settings));
@@ -52,8 +52,8 @@ export async function getSettings(): Promise<ISettings> {
                 eagleDownloadFavorite: settings.eagleDownloadFavorite,
                 eagleAutoSave: settings.eagleAutoSave,
                 eagleApiToken: settings.eagleApiToken,
-                eagleUseHttps: settings.eagleUseHttps,
-                eagleApiPort: settings.eagleApiPort,
+                proxyEnabled: settings.proxyEnabled,
+                proxyUrl: settings.proxyUrl,
             }
             return result;
         });
@@ -74,7 +74,7 @@ export function setSettings(settings: ISettings): Promise<void> {
         eagleDownloadFavorite: settings.eagleDownloadFavorite,
         eagleAutoSave: settings.eagleAutoSave,
         eagleApiToken: settings.eagleApiToken,
-        eagleUseHttps: settings.eagleUseHttps,
-        eagleApiPort: settings.eagleApiPort,
+        proxyEnabled: settings.proxyEnabled,
+        proxyUrl: settings.proxyUrl,
     });
 }

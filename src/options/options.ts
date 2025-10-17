@@ -9,8 +9,6 @@ const presetButtonColors = [
     "#4688f1"
 ];
 
-const DEFAULT_EAGLE_PORT = 41595;
-
 // Split textarea content into non-empty, trimmed lines
 function parseTagLines(text: string): string[] {
     return text
@@ -30,8 +28,8 @@ const eagleDownloadButtonElement = document.getElementById("eagleDownloadButton"
 const eagleDownloadFavoriteElement = document.getElementById("eagleDownloadFavorite") as HTMLInputElement;
 const eagleAutoSaveElement = document.getElementById("eagleAutoSave") as HTMLInputElement;
 const eagleApiTokenElement = document.getElementById("eagleApiToken") as HTMLInputElement;
-const eagleUseHttpsElement = document.getElementById("eagleUseHttps") as HTMLInputElement;
-const eagleApiPortElement = document.getElementById("eagleApiPort") as HTMLInputElement;
+const proxyEnabledElement = document.getElementById("proxyEnabled") as HTMLInputElement;
+const proxyUrlElement = document.getElementById("proxyUrl") as HTMLInputElement;
 
 const includeTagsElement = document.getElementById("includeTags") as HTMLTextAreaElement;
 const excludeTagsElement = document.getElementById("excludeTags") as HTMLTextAreaElement;
@@ -54,8 +52,14 @@ async function loadOptionsUI() {
     eagleDownloadFavoriteElement.checked = settingsManager.get("eagleDownloadFavorite") ?? true;
     eagleAutoSaveElement.checked = settingsManager.get("eagleAutoSave") ?? false;
     eagleApiTokenElement.value = settingsManager.get("eagleApiToken") ?? "";
-    eagleUseHttpsElement.checked = settingsManager.get("eagleUseHttps") ?? false;
-    eagleApiPortElement.value = String(settingsManager.get("eagleApiPort") ?? DEFAULT_EAGLE_PORT);
+    proxyEnabledElement.checked = settingsManager.get("proxyEnabled") ?? false;
+    proxyUrlElement.value = settingsManager.get("proxyUrl") ?? "";
+
+    // Enable/disable proxy URL field based on toggle
+    proxyUrlElement.disabled = !proxyEnabledElement.checked;
+    proxyEnabledElement.addEventListener("change", () => {
+        proxyUrlElement.disabled = !proxyEnabledElement.checked;
+    });
 }
 
 async function saveOptionsUI() {
@@ -72,8 +76,8 @@ async function saveOptionsUI() {
         settingsManager.set("eagleDownloadFavorite", eagleDownloadFavoriteElement.checked),
         settingsManager.set("eagleAutoSave", eagleAutoSaveElement.checked),
         settingsManager.set("eagleApiToken", eagleApiTokenElement.value),
-        settingsManager.set("eagleUseHttps", eagleUseHttpsElement.checked),
-        settingsManager.set("eagleApiPort", Number(eagleApiPortElement.value)),
+        settingsManager.set("proxyEnabled", proxyEnabledElement.checked),
+        settingsManager.set("proxyUrl", proxyUrlElement.value.trim()),
     ]);
 
     // Color is handled separately by button logic
