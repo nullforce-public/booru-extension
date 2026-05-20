@@ -6,6 +6,7 @@ root = true
 # Unix-style newlines with a newline ending every file
 [*]
 insert_final_newline = true
+trim_trailing_whitespace = true
 
 [*.{ts,js,html,css}]
 indent_style = space
@@ -15,7 +16,10 @@ indent_size = 4
 indent_style = space
 indent_size = 4
 
-# Matches the exact files either package.json or .travis.yml
 [package.json]
+indent_style = space
+indent_size = 2
+
+[*.{yml,yaml}]
 indent_style = space
 indent_size = 2

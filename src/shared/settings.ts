@@ -35,28 +35,27 @@ export async function getSettings(): Promise<ISettings> {
         eagleApiToken: "",
         proxyEnabled: false,
         proxyUrl: "",
-    })
-        .then((settings: ISettings) => {
-            console.log("nfDerpi: Settings internal: " + JSON.stringify(settings));
-            const result = {
-                showArtist: settings.showArtist,
-                showTags: settings.showTags,
-                showHighlightTags: settings.showHighlightTags,
-                headerTags: settings.headerTags,
-                highlightTags: settings.highlightTags,
-                includeTags: settings.includeTags,
-                excludeTags: settings.excludeTags,
-                color: settings.color,
-                eagleEnabled: settings.eagleEnabled,
-                eagleDownloadButton: settings.eagleDownloadButton,
-                eagleDownloadFavorite: settings.eagleDownloadFavorite,
-                eagleAutoSave: settings.eagleAutoSave,
-                eagleApiToken: settings.eagleApiToken,
-                proxyEnabled: settings.proxyEnabled,
-                proxyUrl: settings.proxyUrl,
-            }
-            return result;
-        });
+    }).then((settings: ISettings) => {
+        console.log("nfDerpi: Settings internal: " + JSON.stringify(settings));
+        const result = {
+            showArtist: settings.showArtist,
+            showTags: settings.showTags,
+            showHighlightTags: settings.showHighlightTags,
+            headerTags: settings.headerTags,
+            highlightTags: settings.highlightTags,
+            includeTags: settings.includeTags,
+            excludeTags: settings.excludeTags,
+            color: settings.color,
+            eagleEnabled: settings.eagleEnabled,
+            eagleDownloadButton: settings.eagleDownloadButton,
+            eagleDownloadFavorite: settings.eagleDownloadFavorite,
+            eagleAutoSave: settings.eagleAutoSave,
+            eagleApiToken: settings.eagleApiToken,
+            proxyEnabled: settings.proxyEnabled,
+            proxyUrl: settings.proxyUrl,
+        }
+        return result;
+    });
 }
 
 export function setSettings(settings: ISettings): Promise<void> {

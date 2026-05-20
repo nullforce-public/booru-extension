@@ -83,8 +83,10 @@ async function saveOptionsUI() {
     // Color is handled separately by button logic
 
     const status = document.getElementById("status");
-    status.textContent = "Options saved.";
-    setTimeout(() => { status.textContent = ""; }, 750);
+    if (status) {
+        status.textContent = "Options saved.";
+        setTimeout(() => { status.textContent = ""; }, 750);
+    }
 }
 
 function handleButtonClick(event: MouseEvent) {

@@ -1,21 +1,6 @@
 import { IBackgroundMessage } from "./shared/backgroundMessage";
-import { getSettings, ISettings } from "./shared/settings";
-
-function getEagleBaseUrl(settings: ISettings): string {
-    const DEFAULT_BASE = `http://localhost:41595`;
-    // If proxy is enabled and proxyUrl looks like a valid http(s) URL, use it
-    const candidate = (settings.proxyEnabled && typeof settings.proxyUrl === "string") ? settings.proxyUrl.trim() : "";
-    if (candidate) {
-        try {
-            const url = new URL(candidate);
-            if (url.protocol === "http:" || url.protocol === "https:") {
-                // Normalize: remove trailing slash
-                return candidate.replace(/\/+$/, "");
-            }
-        } catch { /* ignore invalid URL */ }
-    }
-    return DEFAULT_BASE;
-}
+import { getEagleBaseUrl } from "./shared/eagle";
+import { getSettings } from "./shared/settings";
 
 chrome.runtime.onInstalled.addListener(() => {
     // When the extension is first installed or updated, set default options
@@ -82,7 +67,7 @@ async function getEagle(eagleApiToken: string, baseUrl: string): Promise<void> {
         // Warm up the API by consuming JSON; ignore content
         try { await response.json(); } catch { /* ignore parse errors */ }
     } catch (error) {
-        console.error("nfDerpi Error (getEagle):", error);
+        console.error("nfDerpi Error (getEagle): ", error);
     }
 }
 
