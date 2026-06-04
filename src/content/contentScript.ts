@@ -1,5 +1,6 @@
 import { GetEagleMessage, IBackgroundMessage, IsInEagleMessage, sendBackgroundMessage, sendBackgroundMessageWithResponse } from "../shared/backgroundMessage";
 import { ISettings, getSettings } from "../shared/settings.ts";
+import { logging } from "../shared/logging";
 
 function getEagle(): void {
     const message: GetEagleMessage = {
@@ -7,12 +8,12 @@ function getEagle(): void {
         data: {}
     }
 
-    console.log("nfDerpi: Getting Eagle");
+    logging.log("Getting Eagle");
     sendBackgroundMessage(message);
 }
 
 async function isInEagle(name: string, website: string): Promise<boolean> {
-    console.log(`nfDerpi: Checking Eagle for ${name}, ${website}`);
+    logging.log(`Checking Eagle for ${name}, ${website}`);
     const message: IsInEagleMessage = {
         action: "isInEagle",
         data: { name, website }
@@ -22,8 +23,8 @@ async function isInEagle(name: string, website: string): Promise<boolean> {
         if (response && response.ok) {
             return Boolean(response.inEagle);
         }
-    } catch (error) {
-        console.error("nfDerpi Error (isInEagle content -> BG):", error);
+    } catch (errorObj) {
+        logging.error("Error (isInEagle content -> BG):", errorObj);
     }
     return false;
 }
@@ -36,13 +37,13 @@ async function addToEagleFromURL(
     annotation: string,
     folder: string | undefined = undefined): Promise<void> {
 
-    console.log("nfDerpi: Checking if image is already in Eagle..." + name + " " + website);
+    logging.log("Checking if image is already in Eagle..." + name + " " + website);
     if (await isInEagle(name, website)) {
-        console.log("nfDerpi: Already in Eagle");
+        logging.log("Already in Eagle");
         return;
     }
 
-    console.log("nfDerpi: Adding to Eagle");
+    logging.log("Adding to Eagle");
     const message: IBackgroundMessage = {
         action: "addToEagleFromUrl",
         data: JSON.stringify({
@@ -76,7 +77,7 @@ function isShowImagePage() {
     const hasSearchInUri = document.location.href.includes("search");
     const imageShowContainer = document.querySelector("div.image-show-container");
     const isShowImagePage = !hasSearchInUri && (hasImagesInUri || (imageShowContainer != null));
-    console.log("nfDerpi: Is show image page: " + isShowImagePage);
+    logging.log("Is show image page: " + isShowImagePage);
     return isShowImagePage;
 }
 
@@ -139,13 +140,13 @@ function getTags(element: HTMLElement, settings?: ISettings): string[] {
 function getArtistTags(tags: string[]) {
     // const artistTags = tags.match("artist:[^,]*");
     const artistTags = tags.filter(tag => tag.startsWith("artist:"));
-    console.log("nfDerpi: Artist tags: " + artistTags);
+    logging.log("Artist tags: " + artistTags);
     return artistTags;
 }
 
 function getMatchTags(tags: string[], matchArray: string[]) {
     const matchTags = tags.filter(x => matchArray.includes(x));
-    console.log("nfDerpi: Match tags: " + matchTags);
+    logging.log("Match tags: " + matchTags);
     return matchTags;
 }
 
@@ -246,12 +247,12 @@ function getDerpibooruUrlFromElsewhere(): string {
 
     for (const link of links) {
         if (link.href.includes("derpibooru.org/images/")) {
-            console.log(`nfDerpi: Found derpibooru link: ${link.href}`);
+            logging.log(`Found derpibooru link: ${link.href}`);
             return link.href;
         }
     }
 
-    console.log("nfDerpi: No derpibooru link found");
+    logging.log("No derpibooru link found");
 
     return "";
 }
@@ -294,7 +295,7 @@ async function modifyShowImagePage(settings: ISettings): Promise<void> {
             header.appendChild(tagsParagraph);
         }
     } else {
-        console.warn("nfDerpi: No header found with class block block__header");
+        logging.warn("No header found with class block block__header");
     }
 
     if (settings.eagleEnabled && uri) {
@@ -306,13 +307,13 @@ async function modifyShowImagePage(settings: ISettings): Promise<void> {
             const derpibooruId = getDerpibooruImageIdFromUrl(derpibooruUrl);
 
             if (derpibooruId) {
-                console.group("Check if in Eagle via derpibooru");
-                console.log("nfDerpi: Found derpibooru id: " + derpibooruId);
+                logging.group("Check if in Eagle via derpibooru");
+                logging.log("Found derpibooru id: " + derpibooruId);
                 if (await isInEagle(derpibooruId, derpibooruUrl)) {
                     isInDerpibooru = true;
-                    console.log(`nfDerpi: Image is already in Eagle via derpibooru.org/${derpibooruId}`);
+                    logging.log(`Image is already in Eagle via derpibooru.org/${derpibooruId}`);
                 }
-                console.groupEnd();
+                logging.groupEnd();
             }
         }
 
@@ -354,7 +355,7 @@ async function modifyShowImagePage(settings: ISettings): Promise<void> {
             // Add to Eagle on Fave
             const faveLink = document.querySelector("a.interaction--fave") as HTMLAnchorElement;
             if (faveLink) {
-                console.log("nfDerpi: Found fave link");
+                logging.log("Found fave link");
                 faveLink.onclick = function () {
                     addToEagleFromURL(uri, id || "image", source, tags, description);
                 }
@@ -367,11 +368,11 @@ async function modifyShowImagePage(settings: ISettings): Promise<void> {
         }
     }
 
-    console.group("Image info");
-    console.log("nfDerpi: Tags: " + tags);
-    console.log("nfDerpi: URI: " + uri);
-    console.log("nfDerpi: Description: " + description);
-    console.groupEnd();
+    logging.group("Image info");
+    logging.log("Tags: " + tags);
+    logging.log("URI: " + uri);
+    logging.log("Description: " + description);
+    logging.groupEnd();
 }
 
 async function modifyPage(settings: ISettings): Promise<void> {
@@ -380,22 +381,22 @@ async function modifyPage(settings: ISettings): Promise<void> {
     // We add a green border to the style for matching tags
     const mediaBoxes = document.querySelectorAll("div.media-box") as NodeListOf<HTMLDivElement>;
 
-    console.groupCollapsed("nfDerpi: Modifying page media boxes");
-    console.log(`nfDerpi: Elements: ${mediaBoxes} (count: ${mediaBoxes.length})`);
+    logging.groupCollapsed("Modifying page media boxes");
+    logging.log(`Elements: ${mediaBoxes} (count: ${mediaBoxes.length})`);
 
     for (const mediaBox of mediaBoxes) {
         const imageId = mediaBox.getAttribute("data-image-id") || mediaBox.getAttribute("data-post-id");
         const contentContainer = mediaBox.querySelector("div.media-box__content") as HTMLDivElement;
 
-        console.groupCollapsed(`nfDerpi: Media box for image ${imageId}`);
-        console.log(`nfDerpi: id: ${imageId}, content: ${JSON.stringify(contentContainer)}`);
+        logging.groupCollapsed(`Media box for image ${imageId}`);
+        logging.log(`id: ${imageId}, content: ${JSON.stringify(contentContainer)}`);
 
         // Have we downloaded this image already?
         if (settings.eagleEnabled && imageId) {
-            console.log(`nfDerpi: Checking if image is already in Eagle...${imageId}`);
+            logging.log(`Checking if image is already in Eagle...${imageId}`);
             const booruUrl = getEagleImageUrl(Number(imageId));
             if (await isInEagle(getSitePrefix() + imageId, booruUrl)) {
-                console.log(`nfDerpi: Image is already in Eagle via ${booruUrl}`);
+                logging.log(`Image is already in Eagle via ${booruUrl}`);
 
                 const header = mediaBox.querySelector("div.media-box__header") as HTMLDivElement;
 
@@ -406,7 +407,7 @@ async function modifyPage(settings: ISettings): Promise<void> {
         }
 
         const imageContainer = contentContainer.querySelector("div.image-container") as HTMLDivElement;
-        console.log(`nfDerpi: Image container: ${JSON.stringify(imageContainer)}`);
+        logging.log(`Image container: ${JSON.stringify(imageContainer)}`);
         if (imageContainer) {
             const tags = getTags(imageContainer, settings);
             const artistTags = getArtistTags(tags);
@@ -452,16 +453,16 @@ async function modifyPage(settings: ISettings): Promise<void> {
             }
         }
 
-        console.groupEnd();
+        logging.groupEnd();
     }
 
-    console.groupEnd();
+    logging.groupEnd();
 }
 
 export async function main(): Promise<void> {
     getEagle();
     const settings = await getSettings();
-    console.log("nfDerpi: Settings: " + JSON.stringify(settings));
+    logging.log("Settings: " + JSON.stringify(settings));
     if (isShowImagePage()) {
         modifyShowImagePage(settings);
     } else {
