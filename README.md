@@ -32,10 +32,16 @@ You can configure how the extension connects to Eagle under Options → "Eagle":
 
 ## Building and Running Locally
 
+### Prerequisites
+
+- npm 11.10.0 or newer; the project configures npm to skip package versions published within the last 30 days.
+
+### Building
+
 Install NPM packages
 
 ```pwsh
-npm install
+npm ci
 ```
 
 Build
